@@ -7,21 +7,22 @@ __all__ = ["log_state", "log_event"]
 
 _FPS = 60
 _MAX_SECONDS = 16
-_SPRITE_SAMPLE_LIMIT = 10
+_SPRITE_SAMPLE_LIMIT = 10  # Maximum number of sprites to log per group
 
 _frame_count = 0
 _state_log_initialized = False
 _event_log_initialized = False
 _start_time = datetime.now()
 
+
 def log_state():
     global _frame_count, _state_log_initialized
 
-    # Stop logging after '_MAX_SECONDS' seconds 
+    # Stop logging after `_MAX_SECONDS` seconds
     if _frame_count > _FPS * _MAX_SECONDS:
         return
 
-    # Take a snapshot approx, once per second 
+    # Take a snapshot approx. once per second
     _frame_count += 1
     if _frame_count % _FPS != 0:
         return
@@ -32,7 +33,7 @@ def log_state():
     if frame is None:
         return
 
-    frame_back = frame.f_back 
+    frame_back = frame.f_back
     if frame_back is None:
         return
 
@@ -46,7 +47,7 @@ def log_state():
             screen_size = value.get_size()
 
         if hasattr(value, "__class__") and "Group" in value.__class__.__name__:
-            sprite_data = []
+            sprites_data = []
 
             for i, sprite in enumerate(value):
                 if i >= _SPRITE_SAMPLE_LIMIT:
@@ -86,8 +87,8 @@ def log_state():
 
             if hasattr(value, "velocity"):
                 sprite_info["vel"] = [
-                    round(value.position.x, 2),
-                    round(value.position.y, 2),
+                    round(value.velocity.x, 2),
+                    round(value.velocity.y, 2),
                 ]
 
             if hasattr(value, "radius"):
@@ -106,7 +107,7 @@ def log_state():
         **game_state,
     }
 
-    # New log file on each run 
+    # New log file on each run
     mode = "w" if not _state_log_initialized else "a"
     with open("game_state.jsonl", mode) as f:
         f.write(json.dumps(entry) + "\n")
@@ -132,6 +133,3 @@ def log_event(event_type, **details):
         f.write(json.dumps(event) + "\n")
 
     _event_log_initialized = True
-    
-
-
