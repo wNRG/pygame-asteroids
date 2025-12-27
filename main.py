@@ -2,18 +2,19 @@ import pygame
 import sys
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT
 from logger import log_state, log_event
+from background import Background
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
-GREEN = (13, 59, 6)
 
 def main():
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH,SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt = 0
-    
+    background = Background("asteroids_bg.jpg",(0,0))
+    background.set_transparency(128)
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
@@ -46,8 +47,8 @@ def main():
                 sys.exit()
 
         
-        screen.fill(GREEN)
-        
+        screen.fill("black")
+        screen.blit(background.image,background.rect)
         for x in drawable:
             x.draw(screen)
 
